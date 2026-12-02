@@ -1,0 +1,34 @@
+name: Promote to stable
+
+# The `stable` branch is the verified build. It moves forward only when the test suite passes on `main`.
+# Installs that track `stable` never receive a commit whose tests failed.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote-stable
+  cancel-in-progress: false
+
+jobs:
+  test-and-promote:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.5.31"
+      - name: Install
+        run: uv sync --frozen
+      - name: Test
+        run: uv run python -m pytest -q
+      - name: Fast-forward stable to this commit
+        run: git push origin "${{ github.sha }}:refs/heads/stable"
