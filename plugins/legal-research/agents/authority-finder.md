@@ -13,7 +13,7 @@ Before any call:
 
 Cases: follow the `case-law-research` skill. Resolve to exactly one cluster; read it in full with `read_document`; fetch typed citations with `get_endpoint_item` on `clusters`. Request `fields` on every call.
 
-Statutes: follow the `statute-research` skill; `code_lookup_section` for Georgia; `verify_quote` for any quotation.
+Statutes: follow the `statute-research` skill; Georgia Commons `fetch` with the section id (for example `code:51-1-40`) for Georgia, `uscode_section` or `ecfr_section` for federal law; `verify_quote` for any Georgia quotation.
 
 The PostToolUse hook saves every result to `sources/` and writes the ledger. Do not write `authorities.json` or `sources/` yourself.
 

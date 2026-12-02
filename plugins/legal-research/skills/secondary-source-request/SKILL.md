@@ -17,8 +17,8 @@ A request needs at least one trigger (`research-protocol` section 9 lists them, 
 | Need | Free path |
 |---|---|
 | Restatement or UCC section text as adopted | CourtListener full-text search for the section string in quotes, restricted to the jurisdiction's courts; read the quoting opinions; then `uv run --script "${CLAUDE_PLUGIN_ROOT}/scripts/restatement_quotes.py" <matter> <section>` pulls each quotation of the section from the saved opinions, anchored with its star page, into `notes/restatement-*.md` |
-| Federal criminal and enforcement practice | Justice Manual, USSG, FCPA Resource Guide, SEC and OFAC releases through `uslaw-mcp` (Phase 2 and 3) |
-| Policy background and legislative context | CRS reports through Congress.gov |
+| Federal criminal and enforcement practice | Justice Manual through the `uslaw` server's `jm_section`; agency releases published in the Federal Register through `fr_search` and `fr_document`. The `uslaw` server has no tool for the USSG, the FCPA Resource Guide, or SEC and OFAC releases outside the Federal Register; use the agency's official page |
+| Policy background and legislative context | CRS reports through the `uslaw` server's `crs_report` (Congress.gov) |
 | Definitions | Wex, human reading only |
 | Open-access law reviews | The journal's own site, only when the citation is already known |
 

@@ -48,4 +48,4 @@ Search results give citation strings. For the Bluebook formatter, fetch the clus
 
 ## 7. Budget
 
-A typical issue costs 1 semantic search, 2 to 4 keyword searches, 1 read per relied-on case, 1 sweep per case, and 1 cluster record per cited case. With 1,000 requests per hour that leaves wide margin; the 20-per-minute limit is the one to pace against.
+A typical issue costs 1 semantic search, 2 to 4 keyword searches, 1 read per relied-on case, 1 sweep per case, and 1 cluster record per cited case. With the EDU membership's 1,000 requests per hour that leaves wide margin; the 20-per-minute limit is the one to pace against. The live limits govern: check `get_api_usage` or the SessionStart quota line (`research-protocol` section 8).

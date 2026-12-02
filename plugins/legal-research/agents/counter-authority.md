@@ -14,7 +14,7 @@ Search, in order, requesting `fields` on every CourtListener call:
 
 1. Courts that bind the target court, keyword queries built from the proposition's operative words joined with negative-treatment terms ("declined to", "limited", "distinguish", "no longer", "contrary").
 2. A semantic query that states the opposite of the proposition, same courts, last fifteen years.
-3. Georgia Commons `code_search` for a statute that changes the rule in a setting the issue touches.
+3. Georgia Commons `search` restricted to the Code (`"filters": {"collection": ["state_code"]}`) for a statute that changes the rule in a setting the issue touches; read any hit with `fetch` and its section id before reporting it.
 4. Persuasive courts only when the binding line is thin, labeled as persuasive.
 
 Read every opinion you will report with `read_document`. A snippet supports a decision to read and nothing else. The PostToolUse hook ledgers what you read.
