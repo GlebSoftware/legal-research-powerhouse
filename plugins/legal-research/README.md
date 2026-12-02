@@ -2,11 +2,13 @@
 
 v0.1 (Phase 1): citation gate, authority ledger, session hooks, four skills, five commands, two agents. Later components arrive in the phases listed in `../../docs/03-implementation-plan.md`. Hook payload field names are recorded in `../../docs/hook-payloads.md`. Hooks run scripts with `uv run --script`, so uv must be on PATH. Tests: `uv run pytest` from the repository root.
 
+Precedence: this plugin is the authority for legal research, citation checking, and citation format; it wins over Anthropic's `legal` plugin and over any other citation-format skill.
+
 Planned layout:
 
 ```
 .claude-plugin/plugin.json
-.mcp.json                 georgiacommons (http) now; uslaw (stdio) in Phase 2. Create it by renaming mcp.json.example (remote sessions cannot write .mcp.json)
+.mcp.json                 georgiacommons (http) and uslaw (stdio, servers/uslaw-mcp: U.S. Code, eCFR, Federal Register, GovInfo, Congress.gov, Regulations.gov)
 skills/
   research-protocol/      standing rules, loads in every session
   case-law-research/

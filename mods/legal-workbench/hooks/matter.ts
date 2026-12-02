@@ -9,7 +9,10 @@ export const PROTOCOL =
   'Legal research protocol: treat this prompt as a research request when it asks what the law is, whether ' +
   'authority is good law, what a statute requires, or how a court would rule, and load the matching skill ' +
   '(research-protocol, case-law-research, statute-research, secondary-source-request, citation-format) without ' +
-  'waiting for a slash command. Cite only authorities retrieved this session or in the matter ledger; read an ' +
+  'waiting for a slash command. A plain doctrine explanation, concept check, or quiz that names no case and ' +
+  'cites no authority is not a research request: answer it, mark it unverified general explanation, and add ' +
+  'no case names or citations; anything about a case still comes only from CourtListener text read this ' +
+  'session or text the user pasted. Cite only authorities retrieved this session or in the matter ledger; read an ' +
   'opinion with read_document before stating its holding; request fields on every CourtListener call; label ' +
   'every case Verified (heavyweight), Screened (lightweight), or Not validated; paywalled secondary sources ' +
   'arrive only through /secondary. If CourtListener is disconnected, say "CourtListener is disconnected, ' +

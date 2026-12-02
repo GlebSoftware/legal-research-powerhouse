@@ -48,10 +48,11 @@ from alr_common import (  # noqa: E402
 # surface: mcp__<uuid>__search in the desktop app, mcp__claude_ai_CourtListener__search in the CLI.
 CL_TOOLS = {"search", "get_more_results", "read_document", "get_endpoint_item", "call_endpoint",
             "analyze_citations", "resume_citation_analysis", "search_document"}
-GC_TOOLS = {"code_lookup_section", "code_lookup_sections", "code_get_chapter", "constitution_lookup",
-            "opinions_lookup", "opinions_get_text", "verify_quote", "fetch", "search", "code_search",
-            "opinions_search"}
+# Georgia Commons tools (live set: search, fetch, verify_quote, get_coverage, get_changes, describe_site).
+GC_TOOLS = {"fetch", "search", "verify_quote"}
 GC_TYPES = {"code": "statute", "constitution": "constitution", "opinions": "case"}
+# Typed id prefixes the live `fetch` tool answers with ("code:51-1-40") and the ledger collection each maps to.
+GC_PREFIX_COLLECTION = {"code": "code", "ga-const": "constitution", "us-const": "constitution", "opinion": "opinions"}
 USLAW_DOC_TOOLS = {"ecfr_section", "fr_document", "govinfo_package", "uscode_section", "jm_section"}
 USLAW_TOOLS = USLAW_DOC_TOOLS | {"ecfr_versions", "ecfr_search", "fr_search", "govinfo_search", "congress_bill",
                                  "congress_law", "crs_report", "regs_search", "regs_docket", "uscode_search",
@@ -444,15 +445,53 @@ def ingest_gc_doc(matter: Path, ledger: dict, meta: dict, body: str, tool: str, 
     return eid
 
 
+def gc_fetch_doc(data, tool_input: dict) -> tuple[dict, str] | None:
+    """Map one live `fetch` result (JSON: typed id, title, text, metadata) to the front-matter shape ingest_gc_doc reads.
+
+    Only a window holding the whole document is ledgered, so the saved text and its hash are never partial; a
+    partial window, a non-document part, or an `around` excerpt records nothing (the citation gate then still
+    blocks the cite until a full read).
+    """
+    if not isinstance(data, dict) or not isinstance(data.get("text"), str):
+        return None
+    if tool_input.get("around") or tool_input.get("part") not in (None, "", "document"):
+        return None
+    prefix, _, gc_id = str(data.get("id") or "").partition(":")
+    gc_id = gc_id.split("@", 1)[0]
+    collection = GC_PREFIX_COLLECTION.get(prefix)
+    if not collection or not gc_id:
+        return None
+    md = data.get("metadata") if isinstance(data.get("metadata"), dict) else {}
+    win = md.get("window") if isinstance(md.get("window"), dict) else {}
+    start, end, total = win.get("start", 0), win.get("end"), win.get("total")
+    if start or (isinstance(end, int) and isinstance(total, int) and end < total):
+        return None
+    rec = md.get("record") if isinstance(md.get("record"), dict) else {}
+    in_force = rec.get("in_force")
+    meta = {"collection": collection, "id": gc_id, "title": data.get("title") or "", "cite_as": md.get("cite_as"),
+            "current_through": rec.get("current_through"), "corpus_version": rec.get("corpus_version"),
+            "version": md.get("version_shown") or rec.get("version"),
+            "in_force": "" if in_force is None else str(in_force).lower(),
+            "canonical_url": md.get("canonical_url") or data.get("url"), "date": md.get("date")}
+    return meta, data["text"]
+
+
 def ingest_georgiacommons(matter: Path, ledger: dict, payload: dict, text: str, data, tool: str) -> list[str]:
     tool_input = payload.get("tool_input") or {}
+    if tool == "fetch" and isinstance(data, dict):
+        doc = gc_fetch_doc(data, tool_input)
+        if doc is None:
+            return []
+        i = ingest_gc_doc(matter, ledger, doc[0], doc[1], tool, payload.get("tool_use_id"))
+        return [i] if i else []
     if tool == "verify_quote" and isinstance(data, dict):
-        # verify_quote answers with a collection-prefixed id ("code:51-1-40"); front matter carries "51-1-40".
-        raw_id = str(data.get("id") or tool_input.get("id") or "")
-        gc_id = raw_id.split(":", 1)[1] if ":" in raw_id else raw_id
+        # verify_quote answers with a typed id ("code:51-1-40", "ga-const:art-i-sec-i-para-i"); entries store "51-1-40".
+        raw_id = str(data.get("id") or tool_input.get("id") or "").split("@", 1)[0]
+        prefix, _, rest = raw_id.partition(":")
+        gc_id = rest if rest else raw_id
         for e in ledger["authorities"]:
             src = e.get("source", {})
-            if src.get("gc_id") == gc_id and (":" not in raw_id or raw_id.split(":", 1)[0] == src.get("gc_collection")):
+            if src.get("gc_id") == gc_id and (not rest or GC_PREFIX_COLLECTION.get(prefix, prefix) == src.get("gc_collection")):
                 e.setdefault("quote_checks", []).append({
                     "quote": tool_input.get("quote", ""), "verified": bool(data.get("verified")),
                     "occurrences": data.get("occurrences"), "method": "georgiacommons:verify_quote",
@@ -505,6 +544,9 @@ def classify(payload: dict, text: str, data) -> str | None:
     if ("uslaw" in hint or (isinstance(data, dict) and "ledger_hint" in data)) and tool in USLAW_TOOLS:
         return "uslaw"
     if "georgia" in hint or (tool in GC_TOOLS and _FM_RE.search(text.replace("\r\n", "\n"))):
+        return "georgiacommons"
+    if tool == "fetch" and isinstance(data, dict) and isinstance(data.get("metadata"), dict) \
+            and str(data.get("id") or "").partition(":")[0] in GC_PREFIX_COLLECTION:
         return "georgiacommons"
     if "courtlistener" in hint:
         return "courtlistener"

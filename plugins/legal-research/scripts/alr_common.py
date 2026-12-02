@@ -97,11 +97,27 @@ def load_ledger(matter: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _retry_on_sharing_violation(op, attempts: int = 40, delay: float = 0.05):
+    """Run op(), retrying PermissionError with backoff (about 5 s in all).
+
+    On Windows a rename onto, or a delete of, a file another process has open (a hook or the workbench mod
+    reading authorities.json without the lock, an antivirus or indexer scan) fails with WinError 5 or 32 for
+    a moment; those readers finish in milliseconds. Elsewhere the first try succeeds and nothing changes.
+    """
+    for n in range(attempts):
+        try:
+            return op()
+        except PermissionError:
+            if n == attempts - 1:
+                raise
+            time.sleep(min(delay * (1.5 ** n), 0.5))
+
+
 def save_ledger(matter: Path, ledger: dict) -> None:
     path = matter / LEDGER_NAME
     tmp = path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(ledger, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    os.replace(tmp, path)
+    _retry_on_sharing_violation(lambda: os.replace(tmp, path))
 
 
 @contextlib.contextmanager
@@ -114,13 +130,16 @@ def ledger_lock(matter: Path, timeout: float = 20.0):
         try:
             fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             break
-        except FileExistsError:
+        except (FileExistsError, PermissionError):
+            # PermissionError: on Windows the previous holder's lock file is still being deleted (delete pending).
             try:
                 if time.time() - lock.stat().st_mtime > 60:
                     lock.unlink(missing_ok=True)
                     continue
             except FileNotFoundError:
                 continue
+            except PermissionError:
+                pass
             if time.monotonic() > deadline:
                 raise TimeoutError(f"ledger lock busy: {lock}")
             time.sleep(0.05)
@@ -128,7 +147,7 @@ def ledger_lock(matter: Path, timeout: float = 20.0):
         yield
     finally:
         os.close(fd)
-        lock.unlink(missing_ok=True)
+        _retry_on_sharing_violation(lambda: lock.unlink(missing_ok=True))
 
 
 def get_entry(ledger: dict, entry_id: str) -> dict | None:

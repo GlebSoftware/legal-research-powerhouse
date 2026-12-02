@@ -1,6 +1,6 @@
 ---
 name: research-protocol
-description: "Trigger: any question about what the law is, whether a case or statute is still good law, what a statute or regulation requires, how a court would rule, or what authority supports a proposition; the start of any research, case-finding, statute lookup, memo, exam answer, or cite-check; any moment a holding, quotation, or citation is about to be stated. Do NOT load for: formatting a citation that is already ledgered (use citation-format); drafting from an approved outline whose authorities are all ledgered; questions about this repository's code, hooks, or plugin. Adapted in part from DingDuff Inc.'s legal research skill; modified, not official and not endorsed by DingDuff Inc."
+description: "Trigger: any question about what a case holds or says, what the law is on given facts or in a jurisdiction, whether a case or statute is still good law, what a statute or regulation requires, how a court would rule, or what authority supports a proposition; the start of any research, case-finding, statute lookup, memo, exam answer, or cite-check; any moment a case name, holding, quotation, or citation is about to be stated. Do NOT load for: a plain doctrine explanation, concept check, or quiz that names no case and cites no authority (answer it, label it unverified general explanation, add no case names or citations; load this skill the moment a case or citation is needed); formatting a citation that is already ledgered (use citation-format); drafting from an approved outline whose authorities are all ledgered; questions about this repository's code, hooks, or plugin. Adapted in part from DingDuff Inc.'s legal research skill; modified, not official and not endorsed by DingDuff Inc."
 license: "DingDuff Skills License 1.0 (https://www.dingduff.com/skills-license/1.0) for the portions adapted from DingDuff; LICENSE.md has complete terms"
 allowed-tools: Read, Grep, Glob
 ---
@@ -10,6 +10,12 @@ allowed-tools: Read, Grep, Glob
 # Research protocol
 
 These rules apply to every research step. The plugin's hooks enforce the ones marked **[gate]**; the rest depend on you.
+
+Precedence: this plugin is the authority for legal research, citation checking, and citation format. It wins over Anthropic's `legal` plugin and over any other citation-format skill; use those only for work this plugin does not cover (for example contract review).
+
+## 0. Scope: doctrine explanations without a case
+
+A plain explanation of a doctrine, a concept check, or a quiz that names no case and cites no authority does not run this protocol: no connection check, no matter, no retrieval, no refusal. Answer it, mark it as unverified general explanation, and attach no case names or citations. The case rules below stay absolute: anything about a case (facts, holding, reasoning, quotation, procedural history, whether it is good law) comes only from opinion text retrieved from CourtListener in this session or text the user pasted or attached in this session, never from memory or web search. If an answer needs a case or a citation, the full protocol applies from that point; if CourtListener cannot supply the case, say so and stop that part.
 
 ## 1. Connection check
 
@@ -22,13 +28,13 @@ and stop. Do not fall back to memory or web search for case law.
 ## 2. Sources of law
 
 - Cite only authorities retrieved in this session or recorded in the matter's `authorities.json`. Memory and web search are never sources of law. **[gate]**
-- Case law comes from CourtListener. Georgia statutes, constitution, and Supreme Court of Georgia opinions come from Georgia Commons. Federal statutes and regulations come from `uslaw-mcp` once it ships (Phase 2); until then use the interim path in the statute-research skill.
+- Case law comes from CourtListener. Georgia statutes, constitution, and Supreme Court of Georgia opinions come from Georgia Commons. Federal statutes, regulations, the Federal Register, and congressional materials come from the plugin's `uslaw` MCP server (`uscode_section`, `ecfr_section`, `fr_document`, `govinfo_package`, and their search tools); the statute-research skill gives the steps.
 - Never drive Westlaw, Lexis+, Bloomberg Law, Justia, or Google Scholar with browser automation. Their KeyCite and Shepard's checks are done by hand, and results are recorded with `/ledger mark`. Their secondary sources arrive only through the `/secondary` relay (section 9).
 
 ## 3. Retrieve before you assert
 
 - A search snippet supports one decision: whether to read the document. It never supports a holding, a quotation, or a characterization.
-- Read the opinion with `read_document` before stating any holding. Read the statute section with `code_lookup_section` (or the federal equivalent) before quoting or paraphrasing it.
+- Read the opinion with `read_document` before stating any holding. Read the statute section in full before quoting or paraphrasing it: Georgia Commons `fetch` with the section id (for example `code:51-1-40`), or `uscode_section` or `ecfr_section` for federal law.
 - If the text cannot be retrieved, say the authority was not read and do not discuss its substance.
 
 ## 4. Save and ledger everything
@@ -58,7 +64,7 @@ Label every case as **Verified (heavyweight)** with the verdict, confidence, and
 
 ## 8. Quota
 
-Request `fields` on every CourtListener call. The EDU membership allows 1,000 requests per hour and 20 per minute. The SessionStart hook reports the remaining quota; plan reads before broad searches when it runs low.
+Request `fields` on every CourtListener call. With the EDU membership (activated and verified 2026-10-16) the quota is 1,000 requests per hour and 20 per minute, with no daily cap; without it the free tier is 5 per minute, 50 per hour, and 125 per day. The live figures govern: the SessionStart hook reports them, and CourtListener `get_api_usage` returns them without spending quota. Plan reads before broad searches when the quota runs low.
 
 ## 9. Secondary sources: when to request one
 
