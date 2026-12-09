@@ -53,10 +53,12 @@ GC_TOOLS = {"fetch", "search", "verify_quote"}
 GC_TYPES = {"code": "statute", "constitution": "constitution", "opinions": "case"}
 # Typed id prefixes the live `fetch` tool answers with ("code:51-1-40") and the ledger collection each maps to.
 GC_PREFIX_COLLECTION = {"code": "code", "ga-const": "constitution", "us-const": "constitution", "opinion": "opinions"}
-USLAW_DOC_TOOLS = {"ecfr_section", "fr_document", "govinfo_package", "uscode_section", "jm_section"}
+USLAW_DOC_TOOLS = {"ecfr_section", "fr_document", "govinfo_package", "uscode_section", "jm_section",
+                   "vaquill_statute_section", "vaquill_opinion"}
 USLAW_TOOLS = USLAW_DOC_TOOLS | {"ecfr_versions", "ecfr_search", "fr_search", "govinfo_search", "congress_bill",
                                  "congress_law", "crs_report", "regs_search", "regs_docket", "uscode_search",
-                                 "conan_unconstitutional_laws", "conan_overruled_decisions"}
+                                 "conan_unconstitutional_laws", "conan_overruled_decisions", "vaquill_statute_search",
+                                 "vaquill_case_search"}
 
 
 # ---------------------------------------------------------------- tool result decoding

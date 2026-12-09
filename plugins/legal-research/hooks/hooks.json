@@ -27,7 +27,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "mcp__.*__(search|get_more_results|read_document|search_document|get_endpoint_item|call_endpoint|analyze_citations|resume_citation_analysis|verify_quote|fetch|ecfr_section|fr_document|govinfo_package|uscode_section|jm_section)",
+        "matcher": "mcp__.*__(search|get_more_results|read_document|search_document|get_endpoint_item|call_endpoint|analyze_citations|resume_citation_analysis|verify_quote|fetch|ecfr_section|fr_document|govinfo_package|uscode_section|jm_section|vaquill_statute_section|vaquill_opinion)",
         "hooks": [
           {
             "type": "command",
