@@ -8,6 +8,7 @@ from typing import Literal
 import httpx
 from fastmcp import FastMCP
 
+from . import vaquill
 from .common import USER_AGENT, env_value, envelope, html_to_text, slug
 
 mcp = FastMCP(
@@ -443,6 +444,12 @@ async def jm_section(section: str) -> dict:
                                                                "heading": heading, "cite_as": cite, "updated": updated}},
         extra={"heading": heading, "updated": updated, "cite_as": cite},
     )
+
+
+# ---------------------------------------------------------------- Vaquill AI (optional, needs VAQUILL_API_KEY)
+
+if vaquill.enabled():
+    vaquill.register(mcp)
 
 
 def main() -> None:

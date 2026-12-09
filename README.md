@@ -133,7 +133,7 @@ Your work lives in `research/<course>/<assignment>/`: the question, the plan, th
 ## Coverage
 
 - **Case law:** every jurisdiction CourtListener covers, federal and state.
-- **Statutes:** Georgia and federal. Other states' statutes are on the roadmap; for now, cite them only after you retrieve them yourself.
+- **Statutes:** Georgia and federal. Other states' statutes are on the roadmap; for now, cite them only after you retrieve them yourself. Optional: set `VAQUILL_API_KEY` in `.env` to turn on the Vaquill AI tools (`vaquill_statute_search`, `vaquill_statute_section`, `vaquill_case_search`, `vaquill_opinion`) for statutes, regulations, and opinions across the states Vaquill AI covers. They are off without a key, and you still run the KeyCite check yourself.
 - **Jurisdiction default:** Federal. Name any state when you start a matter.
 
 ## Your privacy
